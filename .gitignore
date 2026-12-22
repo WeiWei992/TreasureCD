@@ -1,0 +1,6 @@
+# Never publish song files
+*.mp3
+*.m4a
+*.flac
+*.wav
+*.ogg
