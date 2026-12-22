@@ -150,7 +150,13 @@ window.onYouTubeIframeAPIReady = () => {
       },
       onStateChange(e) {
         if (files.has(SONGS[current].id)) return;
-        if (e.data === YT.PlayerState.PLAYING) { openCase(); setPlaying(true); }
+        // YouTube reports "unstarted" (-1) for as long as an ad plays before the song.
+        if (e.data === -1 && wantPlay) $('source').textContent = 'Starting on YouTube. An ad may play first.';
+        if (e.data === YT.PlayerState.PLAYING) {
+          openCase();
+          setPlaying(true);
+          $('source').textContent = 'From YouTube';
+        }
         if (e.data === YT.PlayerState.PAUSED) setPlaying(false);
         if (e.data === YT.PlayerState.ENDED) step(1);
       },
