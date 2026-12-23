@@ -1,17 +1,38 @@
+// One entry per release. Colours are taken from the cover:
+// color = panel, on = text on the panel, accent = play button and highlights.
+// Cover images are shown from Apple Music, not stored here.
+const ALBUMS = {
+  shock:    { name: 'SHOCK', year: 2026, color: '#2c2c2e', on: '#ececec', accent: '#d4d4d4',
+              link: 'shock-single/6826961052', art: 'Music221/v4/4b/84/dd/4b84dd0d-019a-4355-b617-b197d8261a63/8809519881481_cover.jpg' },
+  newwav:   { name: 'NEW WAV', year: 2026, color: '#c5c5c5', on: '#1b1b1c', accent: '#1b1b1c',
+              link: '4th-mini-album-new-wav-ep/6773955326', art: 'Music211/v4/14/1e/a1/141ea1c6-5d7f-6f03-3dde-c623fd7768a0/8809519881320_cover.jpg' },
+  pleasure: { name: 'PLEASURE', year: 2025, color: '#f2b051', on: '#4f1503', accent: '#b92c08',
+              link: 'special-mini-album-pleasure-ep/1798914503', art: 'Music221/v4/a9/9e/70/a99e70e3-fd12-442f-d1e5-26bc87ab6295/8800303086518_cover.jpg' },
+  reboot:   { name: 'REBOOT', year: 2023, color: '#0b090d', on: '#f1f1f4', accent: '#ee2f3a',
+              link: '2nd-full-album-reboot/1696542993', art: 'Music116/v4/e7/6b/8c/e76b8c39-6b79-9516-aba4-04062cc8fda7/TS_REBOOT_Digital_Cover_4000_4000.jpg' },
+  second1:  { name: 'THE SECOND STEP : CHAPTER ONE', year: 2022, color: '#022b3e', on: '#dcfff8', accent: '#24e3c5',
+              link: 'the-second-step-chapter-one-ep/1608994375', art: 'Music126/v4/0b/1f/78/0b1f7807-e1fb-6c5b-e294-09d7b2d028b4/TREASURE_THE_SECOND_STEP_CHAPTER_ONE.jpg' },
+  first1:   { name: 'THE FIRST STEP : CHAPTER ONE', year: 2020, color: '#283666', on: '#f2f7ff', accent: '#7fc4ea',
+              link: 'the-first-step-chapter-one-single/1526107944', art: 'Music124/v4/76/a0/74/76a074fb-0cfe-636c-c6f7-caa51eb3011f/TREASURE_DS4000.jpg' },
+  effect:   { name: 'THE FIRST STEP : TREASURE EFFECT', year: 2021, color: '#067596', on: '#f2fdff', accent: '#b5ecf5',
+              link: 'the-first-step-treasure-effect/1547403580', art: 'Music125/v4/7c/5e/f7/7c5ef7be-260f-5151-74cd-c99d4e11dc13/TS_TFS_DS_4000px.jpg' },
+};
+const artUrl = (album, size) => `https://is1-ssl.mzstatic.com/image/thumb/${album.art}/${size}x${size}bb.jpg`;
+
 // Edit this list to change the CD. `id` is the part after "v=" in a YouTube link.
 // `match` holds words looked for in the names of the song files you add.
 const SONGS = [
-  { title: 'SHOCK',       id: 'u_hpZueWI9g', color: '#7a4dff', match: ['shock'] },
-  { title: 'IF I',        id: 'QERKD90hG98', color: '#d92b3a', match: ['ifi'] },
-  { title: 'NALLY-NA',    id: 'GCedXwbwMfQ', color: '#19a974', match: ['nallyna', 'nallina', '난리나'] },
-  { title: 'YELLOW',      id: 'R55VGD7aYUI', color: '#ffd21f', match: ['yellow'] },
-  { title: 'BONA BONA',   id: 'gxeyC1cPJsA', color: '#ef4f9b', match: ['bonabona'] },
-  { title: 'JIKJIN',      id: 'ZJaKdBBzUYk', color: '#3b4252', match: ['jikjin', 'jikjik', '직진'] },
-  { title: 'DARARI',      id: 'gNV4lf1JTTM', color: '#58c4f0', match: ['darari', '다라리'] },
-  { title: 'B.O.M.B',     id: 'aEiDjCahisU', color: '#a3d929', match: ['bomb'] },
-  { title: 'BOY',         id: 'JSAfPh1A25E', color: '#2f6bff', match: ['boy'] },
-  { title: 'ORANGE',      id: 'p7sLdlTkJZ8', color: '#ff8a1f', match: ['orange', '오렌지'] },
-  { title: 'GOING CRAZY', id: 'CVR7rbavznA', color: '#c2410c', match: ['goingcrazy', '미쳐가네'] },
+  { title: 'SHOCK',       id: 'u_hpZueWI9g', album: 'shock', match: ['shock'] },
+  { title: 'IF I',        id: 'QERKD90hG98', album: 'newwav', match: ['ifi'] },
+  { title: 'NALLY-NA',    id: 'GCedXwbwMfQ', album: 'newwav', match: ['nallyna', 'nallina', '난리나'] },
+  { title: 'YELLOW',      id: 'R55VGD7aYUI', album: 'pleasure', match: ['yellow'] },
+  { title: 'BONA BONA',   id: 'gxeyC1cPJsA', album: 'reboot', match: ['bonabona'] },
+  { title: 'JIKJIN',      id: 'ZJaKdBBzUYk', album: 'second1', match: ['jikjin', 'jikjik', '직진'] },
+  { title: 'DARARI',      id: 'gNV4lf1JTTM', album: 'second1', match: ['darari', '다라리'] },
+  { title: 'B.O.M.B',     id: 'aEiDjCahisU', album: 'reboot', match: ['bomb'] },
+  { title: 'BOY',         id: 'JSAfPh1A25E', album: 'first1', match: ['boy'] },
+  { title: 'ORANGE',      id: 'p7sLdlTkJZ8', album: 'effect', match: ['orange', '오렌지'] },
+  { title: 'GOING CRAZY', id: 'CVR7rbavznA', album: 'effect', match: ['goingcrazy', '미쳐가네'] },
 ];
 
 const $ = id => document.getElementById(id);
@@ -54,10 +75,6 @@ async function loadFiles() {
 
 /* ---------- Display ---------- */
 const clock = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
-function isLight(hex) {
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-  return r * .299 + g * .587 + b * .114 > 115;
-}
 function setPlaying(on) {
   playing = on;
   document.body.classList.toggle('playing', on);
@@ -67,9 +84,14 @@ function setPlaying(on) {
 }
 function render() {
   const s = SONGS[current], own = files.has(s.id);
-  document.documentElement.style.setProperty('--c', s.color);
-  document.documentElement.style.setProperty('--on', isLight(s.color) ? '#14161f' : '#fff');
-  $('title').textContent = $('discTitle').textContent = s.title;
+  const al = ALBUMS[s.album], root = document.documentElement.style;
+  root.setProperty('--c', al.color);
+  root.setProperty('--on', al.on);
+  root.setProperty('--accent', al.accent);
+  root.setProperty('--art', `url("${artUrl(al, 600)}")`);
+  $('title').textContent = s.title;
+  $('album').textContent = `${al.name} (${al.year})`;
+  $('album').href = 'https://music.apple.com/my/album/' + al.link;
   $('title').style.setProperty('--len', s.title.length);
   $('source').textContent = own ? 'From your file' : 'From YouTube';
   $('videoBox').hidden = own;
@@ -78,9 +100,10 @@ function render() {
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('aria-current', i === current);
-    b.innerHTML = '<span class="dot"></span><span class="name"></span><span class="tag"></span>';
-    b.children[0].style.setProperty('--dot', t.color);
-    b.children[1].textContent = t.title;
+    b.innerHTML = '<img class="thumb" alt="" width="44" height="44" loading="lazy"><span class="name"><span></span><small></small></span><span class="tag"></span>';
+    b.children[0].src = artUrl(ALBUMS[t.album], 120);
+    b.children[1].children[0].textContent = t.title;
+    b.children[1].children[1].textContent = ALBUMS[t.album].name;
     b.children[2].textContent = files.has(t.id) ? 'My file' : 'YouTube';
     b.onclick = () => { openCase(); select(i, true); };
     li.append(b);
@@ -103,7 +126,10 @@ function select(i, start) {
     audio.src = objectUrl = URL.createObjectURL(file);
     if (start) audio.play().catch(() => setPlaying(false));
     if ('mediaSession' in navigator)
-      navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: 'TREASURE' });
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: s.title, artist: 'TREASURE', album: ALBUMS[s.album].name,
+        artwork: [{ src: artUrl(ALBUMS[s.album], 600), sizes: '600x600', type: 'image/jpeg' }],
+      });
   } else if (ytReady) {
     start ? yt.loadVideoById(s.id) : yt.cueVideoById(s.id);
   } else loadYouTube();
@@ -175,7 +201,12 @@ window.onYouTubeIframeAPIReady = () => {
 };
 
 /* ---------- Case and buttons ---------- */
-function openCase() { $('case').classList.add('open'); }
+function openCase() {
+  if ($('case').classList.contains('open')) return;
+  $('case').classList.add('open');
+  // Fetch the other covers now, so the disc changes without a blank moment.
+  for (const al of Object.values(ALBUMS)) new Image().src = artUrl(al, 600);
+}
 $('cover').onclick = toggle;
 $('play').onclick = toggle;
 $('prev').onclick = () => { openCase(); step(-1); };

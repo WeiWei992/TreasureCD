@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main>
@@ -19,19 +19,18 @@
     <div class="case" id="case">
       <div class="tray">
         <div class="disc" id="disc">
-          <span class="disc-title" id="discTitle"></span>
           <span class="hub"></span>
         </div>
       </div>
       <button class="cover" id="cover" type="button">
-        <span class="cover-name">TREA<br>SURE</span>
-        <span class="cover-foot"><span>Eleven songs</span><strong>Tap to open</strong></span>
+        <span class="cover-foot">Tap to open</span>
       </button>
     </div>
   </section>
 
   <section class="player" aria-label="Player">
     <h1 id="title"></h1>
+    <p class="album"><a id="album" target="_blank" rel="noopener" title="See this album on Apple Music"></a></p>
     <p id="source" class="source" role="status"></p>
     <div id="seekBox" class="seek" hidden>
       <span id="now">0:00</span>
@@ -60,10 +59,10 @@
     <button id="clear" class="clear" type="button" hidden>Remove all my files</button>
   </section>
 
-  <footer>Fan-made page. Music and videos belong to YG Entertainment and TREASURE.</footer>
+  <footer>Fan-made page. Music, videos and album covers belong to YG Entertainment and TREASURE. Covers shown from Apple Music.</footer>
   </div>
 </main>
 <audio id="audio" preload="metadata"></audio>
-<script src="script.js?v=3"></script>
+<script src="script.js?v=4"></script>
 </body>
 </html>
