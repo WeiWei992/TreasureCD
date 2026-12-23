@@ -1,7 +1,8 @@
-:root{--c:#2c2c2e;--on:#ececec;--accent:#d4d4d4;--ink:#14161f;--soft:#555b6d;--bg:color-mix(in srgb,var(--c) 13%,#e9ebf1);--line:color-mix(in srgb,var(--c) 22%,#c3c8d4)}
+:root{--beat:1.2s;--reach:1.9;--c:#2c2c2e;--on:#ececec;--accent:#d4d4d4;--ink:#14161f;--soft:#555b6d;--bg:color-mix(in srgb,var(--c) 13%,#e9ebf1);--line:color-mix(in srgb,var(--c) 22%,#c3c8d4)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Anybody,"Noto Sans KR",system-ui,sans-serif;transition:background .35s;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Anybody,"Noto Sans KR",system-ui,sans-serif;transition:background .35s;overflow-x:clip}
+html{overflow-x:hidden}
 main{max-width:460px;margin:auto;padding:12px 20px calc(32px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}
 button,.add{cursor:pointer;touch-action:manipulation}
@@ -11,13 +12,19 @@ button,.add{cursor:pointer;touch-action:manipulation}
 .ring{position:absolute;top:0;left:50%;width:44px;height:36px;margin-left:-22px;border:7px solid #fffc;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:inset 0 0 0 1px #8b93a855,0 0 0 1px #8b93a855}
 .case{position:relative;width:min(100%,340px,52vh);aspect-ratio:1.08;margin:auto;transform-style:preserve-3d}
 .tray,.cover{position:absolute;inset:0;border-radius:8px}
-.tray{display:grid;place-items:center;background:#ffffff70;border:1px solid #fff;box-shadow:0 0 0 1px #8b93a84d,0 22px 36px -20px #1b23446b,inset 0 0 0 9px #ffffff52}
-.disc{position:relative;height:88%;aspect-ratio:1;border-radius:50%;background:
+.tray{overflow:hidden;display:grid;place-items:center;background:#ffffff70;border:1px solid #fff;box-shadow:0 0 0 1px #8b93a84d,0 22px 36px -20px #1b23446b,inset 0 0 0 9px #ffffff52}
+.disc{position:relative;height:78%;aspect-ratio:1;border-radius:50%;background:
  radial-gradient(circle,transparent 0 17%,#ffffffb8 17.3% 18%,transparent 18.3%),
  conic-gradient(from 20deg,#fff6,transparent 10% 40%,#fff5 50%,transparent 60% 90%,#fff6),var(--art) center/cover,var(--c);
- box-shadow:0 0 0 1px #0003,inset 0 0 0 4px #ffffff59;animation:spin 3.2s linear infinite paused}
-.playing .disc{animation-play-state:running}
-@keyframes spin{to{transform:rotate(1turn)}}
+ box-shadow:0 0 0 1px #0003,inset 0 0 0 4px #ffffff59;animation:bounce var(--beat) ease-in-out infinite paused}
+/* The disc bounces once per beat, and each beat sends out one wave. Both hold still when paused. */
+@keyframes bounce{0%,100%{transform:none}20%{transform:translateY(-1.5%) scale(1.045)}48%{transform:translateY(.5%) scale(.985)}72%{transform:scale(1.01)}}
+.waves{position:absolute;inset:0;pointer-events:none;color:color-mix(in srgb,var(--c) 70%,#14161f)}
+.wave{position:absolute;inset:0;margin:auto;height:78%;aspect-ratio:1;overflow:visible;fill:none;stroke:currentColor;stroke-width:.7;opacity:0;animation:wave calc(var(--beat)*5) linear infinite paused;animation-delay:calc(var(--beat)*var(--i)*-1)}
+@keyframes wave{0%{transform:scale(.96);opacity:0}8%{opacity:.6}100%{transform:scale(var(--reach));opacity:0}}
+.playing .disc,.playing .wave{animation-play-state:running}
+/* text and buttons stay above the waves */
+.player>*,.side>*{position:relative;z-index:1}
 .hub{position:absolute;inset:41%;border-radius:50%;background:var(--bg);box-shadow:0 0 0 7px #ffffffa6,inset 0 1px 4px #0005}
 .cover{display:flex;align-items:flex-end;justify-content:center;padding:0 0 18px;border:1px solid #fff;background:linear-gradient(118deg,#ffffff3d 0 22%,transparent 22.4% 30%,#ffffff21 30.4% 36%,transparent 36.4%),var(--art) center/cover,var(--c);box-shadow:inset 11px 0 0 #ffffff38,0 0 0 1px #0003;transform-origin:left;transition:transform .8s cubic-bezier(.3,.7,.2,1),opacity .25s .25s,visibility 0s .8s}
 .cover-foot{padding:9px 18px;border-radius:8px;background:#14161f;color:#fff;font-weight:700}
@@ -61,18 +68,17 @@ h2{font-size:20px;font-weight:850;margin:0 0 4px}
 #fileStatus{margin-top:12px}
 .clear{min-height:44px;padding:0;border:0;background:none;text-decoration:underline}
 footer{margin-top:28px;font-size:13px;color:var(--soft)}
-@media (prefers-reduced-motion:reduce){.disc{animation:none}.cover,body{transition:none}}
+@media (prefers-reduced-motion:reduce){.disc,.wave{animation:none}.cover,body{transition:none}}
 
 /* Tablets */
 @media (min-width:600px){main{max-width:600px}}
 
 /* Computers: the disc on a full-height panel in the song's colour, everything else beside it */
 @media (min-width:900px){
-  main{--case:min(30vw,52vh);display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);max-width:none;padding:0;min-height:100vh}
+  main{--reach:3;--case:min(30vw,52vh);display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);max-width:none;padding:0;min-height:100vh}
   .deck{display:flex;flex-direction:column;justify-content:center;align-items:center;position:sticky;top:0;height:100vh;padding:20px 3vw;overflow:clip;isolation:isolate;background:var(--c);color:var(--on);transition:background .35s}
   .stage{width:var(--case)}
-  /* disc grooves spreading out from the case */
-  .stage::before{content:"";position:absolute;z-index:-1;left:50%;top:calc(50% + 13px);width:200vmax;height:200vmax;transform:translate(-50%,-50%);border-radius:50%;opacity:.13;background:repeating-radial-gradient(circle,transparent 0 3.4vh,var(--on) 3.4vh calc(3.4vh + 2px))}
+  .case>.waves{color:var(--on)}
   .case{width:var(--case)}
   .tray{background:#ffffffc7}
   .hub{background:#eceef4}
@@ -94,7 +100,6 @@ footer{margin-top:28px;font-size:13px;color:var(--soft)}
   .list button:hover{background:#ffffff80}
   .list [aria-current=true]{background:var(--c);color:var(--on)}
   .list [aria-current=true] .tag,.list [aria-current=true] small{color:inherit}
-  .list [aria-current=true] .thumb{width:44px;height:44px;border-radius:4px;flex:none;background:var(--line)}
   .files{display:grid;grid-template-columns:1fr auto;column-gap:32px;align-items:center}
   .files>*{grid-column:1/-1}
   .files h2,.files h2+p{grid-column:1;margin-bottom:0}

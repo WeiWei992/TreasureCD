@@ -200,6 +200,21 @@ window.onYouTubeIframeAPIReady = () => {
   });
 };
 
+/* ---------- Waves around the CD ---------- */
+// Drawn twice in step: once behind the case, once inside it, so each wave
+// changes colour as it passes the edge of the case and stays easy to see.
+function wavePath(turn) {
+  const bumps = 12, height = 1.8, points = [];
+  for (let d = 0; d < 360; d += 2) {
+    const a = d * Math.PI / 180, r = 50 + height * Math.sin(bumps * a + turn);
+    points.push(`${(50 + r * Math.cos(a)).toFixed(2)} ${(50 + r * Math.sin(a)).toFixed(2)}`);
+  }
+  return `M${points.join('L')}Z`;
+}
+for (const box of document.querySelectorAll('.waves'))
+  box.innerHTML = [0, 1, 2, 3, 4].map(i =>
+    `<svg class="wave" viewBox="0 0 100 100" style="--i:${i}"><path d="${wavePath(i % 2 * Math.PI)}"/></svg>`).join('');
+
 /* ---------- Case and buttons ---------- */
 function openCase() {
   if ($('case').classList.contains('open')) return;
