@@ -5,13 +5,14 @@ const EFFECTS = {
   'u_hpZueWI9g': 'spikes',  // SHOCK
   'QERKD90hG98': 'bars',    // IF I
   'GCedXwbwMfQ': 'mesh',    // NALLY-NA
+  'R55VGD7aYUI': 'autumn',  // YELLOW
 };
 const FPS = 25, RAYS = 132, LINES = 260;
 const viz = $('viz'), pen = viz.getContext('2d'), disc = $('disc');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const maps = new Map();              // song + source -> beat map, or null while loading
 let effect = null, frameId = 0, lastFrame = -1;
-let pulse = 0, power = .4, level = Array(6).fill(.35);
+let pulse = 0, soft = .3, power = .4, level = Array(6).fill(.35);
 const spikes = { bars: new Float32Array(RAYS), spikes: new Float32Array(LINES * 2) };
 
 /* ---------- Beat maps ---------- */
@@ -107,6 +108,7 @@ function advance(now) {
   for (let f = from; f <= i; f++) {
     power = map.power[f];
     pulse = Math.max(pulse * .8, map.hit[f] * (.25 + .75 * power));
+    soft += (Math.max(power * .45, pulse) - soft) * .16;     // the same beat, but slow and gentle
     for (let b = 0; b < 6; b++) level[b] = Math.max(level[b] * .78, map.bands[b][f] * (.3 + .7 * power));
     refill(.74);
   }
@@ -137,6 +139,11 @@ function draw(now) {
   if (effect === 'spikes') drawSpikes(R, w / dpr);
   if (effect === 'bars') drawBars(R);
   if (effect === 'mesh') drawMesh(R, songTime(now));
+  if (effect === 'autumn') {
+    drawAutumn(R, w / dpr, h / dpr, now);
+    disc.style.transform = `scale(${(1 + soft * .07).toFixed(4)})`;
+    return;
+  }
   disc.style.transform = `translateY(${(-pulse * 2).toFixed(2)}%) scale(${(1 + pulse * .13).toFixed(4)})`;
 }
 function drawSpikes(R, width) {
@@ -192,6 +199,57 @@ function drawMesh(R, t) {
   }
 }
 
+// A warm glow that breathes with the song, and ginkgo leaves drifting down past the disc.
+const GINKGO = new Path2D('M0 .35C-.25 .2-.75 .1-1-.22C-.88-.58-.45-.82-.1-.76Q-.05-.5 0-.34Q.05-.5 .1-.76C.45-.82 .88-.58 1-.22C.75 .1 .25 .2 0 .35Z');
+const VEINS = new Path2D('M0 .32Q-.3 0-.72-.3M0 .32Q-.16-.1-.36-.6M0 .32Q.3 0 .72-.3M0 .32Q.16-.1 .36-.6');
+const STEM = new Path2D('M0 .3Q.02 .7 .2 1.05');
+const LEAF_COLOURS = ['#ffd84d', '#f9bd2b', '#ffe694', '#e8862b', '#cf5a1c'];
+const wide = matchMedia('(min-width:900px)');
+const leaves = Array.from({ length: 26 }, (_, k) => ({
+  x: Math.random() - .5, y: (k + Math.random()) / 26 - .5, near: .45 + .55 * ((k * 7) % 26) / 25,
+  turn: Math.random() * 6.3, flip: Math.random() * 6.3, sway: Math.random() * 6.3, colour: LEAF_COLOURS[k % 5],
+})).sort((a, b) => a.near - b.near);
+let leavesAt = 0;
+function drawAutumn(R, width, height, now) {
+  const dt = Math.min(.05, Math.max(0, (now - leavesAt) / 1000)) * playing;
+  leavesAt = now;
+  for (const [size, alpha] of [[2.5, .5], [1.75, .55]]) {
+    const r = Math.min(R * size * (.82 + soft * .5), height / 2), glow = pen.createRadialGradient(0, 0, R * .6, 0, 0, r);
+    const rgb = wide.matches ? '255 240 190' : '255 196 84';
+    for (const [stop, a] of [[0, 1], [.35, .55], [.7, .15], [1, 0]]) glow.addColorStop(stop, `rgb(${rgb} / ${a})`);
+    pen.globalAlpha = alpha * (.55 + soft * .7);
+    pen.fillStyle = glow;
+    pen.beginPath(); pen.arc(0, 0, r, 0, 7); pen.fill();
+  }
+  for (const l of leaves) {
+    const breeze = 1 + soft * 1.6;
+    l.sway += dt * (.7 + .5 * l.near);
+    l.flip += dt * (.5 + .5 * l.near) * breeze;
+    l.turn += dt * .35 * Math.cos(l.sway) * breeze;
+    l.x += dt * (.012 + .05 * Math.sin(l.sway)) * breeze;
+    l.y += dt * (.035 + .035 * l.near) * (.8 + soft * .5);
+    if (l.y > .5) { l.y = -.5; l.x = Math.random() - .5; }
+    if (l.x > .5) l.x -= 1;
+    if (l.x < -.5) l.x += 1;
+    const size = R * .17 * l.near;
+    pen.save();
+    pen.translate(l.x * width, l.y * height);
+    pen.rotate(l.turn);
+    pen.scale(size * (.3 + .7 * Math.abs(Math.cos(l.flip))), size);
+    pen.globalAlpha = Math.min(1, (.5 - Math.abs(l.y)) * 7) * (.45 + .55 * l.near);   // fade in at the top, out at the bottom
+    pen.fillStyle = l.colour;
+    pen.strokeStyle = '#8a3a0a';
+    pen.lineCap = 'round';
+    pen.fill(GINKGO);
+    pen.lineWidth = .09;
+    pen.stroke(STEM);
+    pen.globalAlpha *= .35;
+    pen.lineWidth = .04;
+    pen.stroke(VEINS);
+    pen.restore();
+  }
+}
+
 /* ---------- Start and stop ---------- */
 function fit() {
   if (!effect) return;
@@ -220,7 +278,7 @@ function updateEffect(recolour) {
   document.body.classList.toggle('beat', !!next);
   if (next !== effect || key !== viz.key) {
     effect = next; viz.key = key;
-    lastFrame = seen = -1; pulse = 0; power = .4; level.fill(.3);
+    lastFrame = seen = -1; pulse = 0; soft = .3; power = .4; level.fill(.3);
     disc.style.transform = '';
     if (effect) { spikes.bars.fill(0); spikes.spikes.fill(0); refill(0); }
     recolour = true;
