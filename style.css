@@ -1,5 +1,6 @@
 :root{--beat:1.2s;--reach:1.9;--c:#2c2c2e;--on:#ececec;--accent:#d4d4d4;--ink:#14161f;--soft:#555b6d;--bg:color-mix(in srgb,var(--c) 13%,#e9ebf1);--line:color-mix(in srgb,var(--c) 22%,#c3c8d4)}
-html.dark{--ink:#f3f4f6;--soft:#c9ccd8;--bg:var(--c);--line:#ffffff2e;--paper:#111218}
+html.dark{--ink:#f3f4f6;--soft:color-mix(in srgb,#fff 80%,var(--c));--bg:var(--c);--line:#ffffff2e;--paper:#111218}
+html.light{--bg:color-mix(in srgb,var(--c) 45%,#fff);--ink:#4c1530;--soft:#7d4a62;--line:#e9b4c6}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Anybody,"Noto Sans KR",system-ui,sans-serif;transition:background .35s;overflow-x:clip}
@@ -28,12 +29,17 @@ button,.add{cursor:pointer;touch-action:manipulation}
 .beat .waves{display:none}
 .beat .disc{height:62%;animation:none}
 .dark #viz{color:var(--on)}
-.dark h1{color:var(--on)}
+.dark h1,.light h1{color:var(--on)}
 /* Titles that react to the beat: viz.js sets --hit (0 to 1) and --side (1 or -1) */
 [data-fx=spikes] h1{transform:skewX(calc(var(--hit,0)*-9deg));text-shadow:calc(-.025em - var(--hit,0)*.09em) 0 #c9ff1f,calc(.025em + var(--hit,0)*.09em) 0 #2f62ff}
 [data-fx=bars] h1{transform:rotate(-3deg) scale(calc(1 + var(--hit,0)*.06));text-shadow:.05em .06em 0 #ff3a1d}
 [data-fx=mesh] h1{transform:rotate(calc(var(--side,1)*var(--hit,0)*4deg)) scale(calc(1 + var(--hit,0)*.08));text-shadow:.035em .045em 0 #ff4fa8,.07em .09em 0 #19e3ff}
 [data-fx=stadium] h1{transform:scale(calc(1 + var(--hit,0)*.05));color:transparent;background:linear-gradient(#fff 12%,#8d95a1 47%,#fbfcfe 53%,#7b8390 82%,#dfe3ea);-webkit-background-clip:text;background-clip:text}
+[data-fx=race] h1{transform:skewX(-14deg) translateX(calc(var(--hit,0)*.12em));text-shadow:-.05em 0 0 #ff2a3d,calc(-.09em - var(--hit,0)*.2em) 0 0 #ff2a3d70}
+[data-fx=retro] h1{transform:rotate(calc(var(--side,1)*var(--hit,0)*3deg)) scale(calc(1 + var(--hit,0)*.07));text-shadow:.035em .035em 0 #ef4634,.07em .07em 0 #ffc93c,.1em .1em 0 #1c1a24}
+[data-fx=cyber] h1{transform:scale(calc(1 + var(--hit,0)*.06),1);color:transparent;background:linear-gradient(100deg,#8fe3ff,#fff 28%,#35a7ff 50%,#ff8df5 74%,#fff);-webkit-background-clip:text;background-clip:text}
+[data-fx=sunset] h1{color:transparent;background:linear-gradient(#fff3d0 15%,#ffc163 55%,#ff8a4c 90%);-webkit-background-clip:text;background-clip:text}
+[data-fx=electro] h1{transform:scale(calc(1 + var(--hit,0)*.07));text-shadow:0 0 .05em #ff2fb9,0 0 calc(.16em + var(--hit,0)*.25em) #ff2fb9,.03em .03em 0 #22e6ff}
 /* text and buttons stay above the waves */
 .player>*,.side>*{position:relative;z-index:1}
 .hub{position:absolute;inset:41%;border-radius:50%;background:var(--bg);box-shadow:0 0 0 7px #ffffffa6,inset 0 1px 4px #0005}
@@ -60,6 +66,7 @@ h1{margin:22px 0 0;font-weight:900;font-stretch:135%;font-size:30px;line-height:
 .controls svg{width:26px;fill:currentColor}
 .controls .play{width:68px;height:68px;background:var(--ink);color:var(--paper,#fff)}
 .dark .controls .play{background:var(--accent)}
+.light .controls .play{background:var(--accent);color:#fff}
 
 .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .list button{width:100%;min-height:54px;display:flex;align-items:center;gap:14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:8px 4px}

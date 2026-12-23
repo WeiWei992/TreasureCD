@@ -20,7 +20,7 @@ const ALBUMS = {
 const artUrl = (album, size) => `https://is1-ssl.mzstatic.com/image/thumb/${album.art}/${size}x${size}bb.jpg`;
 
 // Edit this list to change the CD. `id` is the part after "v=" in a YouTube link.
-// `look` gives a song its own colours in place of the album's, on a dark page.
+// `look` gives a song its own colours in place of the album's, on a dark page (or a light one).
 // `match` holds words looked for in the names of the song files you add.
 const SONGS = [
   { title: 'SHOCK',       id: 'u_hpZueWI9g', album: 'shock', match: ['shock'],
@@ -32,12 +32,18 @@ const SONGS = [
   { title: 'YELLOW',      id: 'R55VGD7aYUI', album: 'pleasure', match: ['yellow'] },
   { title: 'BONA BONA',   id: 'gxeyC1cPJsA', album: 'reboot', match: ['bonabona'],
     look: { color: '#0e0f12', on: '#f2f4f8', accent: '#cfd5de' } },
-  { title: 'JIKJIN',      id: 'ZJaKdBBzUYk', album: 'second1', match: ['jikjin', 'jikjik', '직진'] },
-  { title: 'DARARI',      id: 'gNV4lf1JTTM', album: 'second1', match: ['darari', '다라리'] },
-  { title: 'B.O.M.B',     id: 'aEiDjCahisU', album: 'reboot', match: ['bomb'] },
-  { title: 'BOY',         id: 'JSAfPh1A25E', album: 'first1', match: ['boy'] },
-  { title: 'ORANGE',      id: 'p7sLdlTkJZ8', album: 'effect', match: ['orange', '오렌지'] },
-  { title: 'GOING CRAZY', id: 'CVR7rbavznA', album: 'effect', match: ['goingcrazy', '미쳐가네'] },
+  { title: 'JIKJIN',      id: 'ZJaKdBBzUYk', album: 'second1', match: ['jikjin', 'jikjik', '직진'],
+    look: { color: '#0a0d14', on: '#ffffff', accent: '#19f0cf' } },
+  { title: 'DARARI',      id: 'gNV4lf1JTTM', album: 'second1', match: ['darari', '다라리'],
+    look: { color: '#ffd3e0', on: '#8a2350', accent: '#d93a72', light: true } },
+  { title: 'B.O.M.B',     id: 'aEiDjCahisU', album: 'reboot', match: ['bomb'],
+    look: { color: '#0b6f73', on: '#fff3d6', accent: '#ffd23f' } },
+  { title: 'BOY',         id: 'JSAfPh1A25E', album: 'first1', match: ['boy'],
+    look: { color: '#070b22', on: '#eaf4ff', accent: '#35a7ff' } },
+  { title: 'ORANGE',      id: 'p7sLdlTkJZ8', album: 'effect', match: ['orange', '오렌지'],
+    look: { color: '#4a1d47', on: '#ffe9c7', accent: '#ff9a3d' } },
+  { title: 'GOING CRAZY', id: 'CVR7rbavznA', album: 'effect', match: ['goingcrazy', '미쳐가네'],
+    look: { color: '#10062e', on: '#ffffff', accent: '#ff2fb9' } },
 ];
 
 const $ = id => document.getElementById(id);
@@ -95,7 +101,8 @@ function render() {
   root.setProperty('--on', al.on);
   root.setProperty('--accent', al.accent);
   root.setProperty('--art', `url("${artUrl(al, 600)}")`);
-  document.documentElement.classList.toggle('dark', !!s.look);
+  document.documentElement.classList.toggle('dark', !!s.look && !s.look.light);
+  document.documentElement.classList.toggle('light', !!s.look && !!s.look.light);
   $('title').textContent = s.title;
   $('album').textContent = `${al.name} (${al.year})`;
   $('album').href = 'https://music.apple.com/my/album/' + al.link;

@@ -7,6 +7,12 @@ const EFFECTS = {
   'GCedXwbwMfQ': 'mesh',    // NALLY-NA
   'R55VGD7aYUI': 'spring',  // YELLOW
   'gxeyC1cPJsA': 'stadium', // BONA BONA
+  'ZJaKdBBzUYk': 'race',    // JIKJIN
+  'gNV4lf1JTTM': 'romance', // DARARI
+  'aEiDjCahisU': 'retro',   // B.O.M.B
+  'JSAfPh1A25E': 'cyber',   // BOY
+  'p7sLdlTkJZ8': 'sunset',  // ORANGE
+  'CVR7rbavznA': 'electro', // GOING CRAZY
 };
 const FPS = 25, RAYS = 132, LINES = 260;
 const viz = $('viz'), pen = viz.getContext('2d'), disc = $('disc');
@@ -147,9 +153,8 @@ function draw(now) {
   if (effect === 'spikes') { shockBack(R, W, H, accent); plain(); drawSpikes(R, W, accent); shockFront(R, accent); }
   if (effect === 'bars') { streetBack(R, W, H, accent); plain(); drawBars(R); plain(); streetFront(R, accent, viz.ink); }
   if (effect === 'mesh') { partyBack(R); plain(); drawMesh(R, songTime(now)); plain(); partyFront(R); }
-  if (effect === 'stadium') drawStadium(R, W, H);
-  if (effect === 'spring') {
-    drawSpring(R, W, H);
+  if (SCENES[effect]) SCENES[effect](R, W, H, accent);
+  if (GENTLE.has(effect)) {
     disc.style.transform = `scale(${(1 + soft * .07).toFixed(4)})`;
     return;
   }
