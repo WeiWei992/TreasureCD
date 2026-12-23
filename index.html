@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <main>
@@ -20,9 +20,10 @@
       <div class="waves" aria-hidden="true"></div>
       <div class="tray">
         <div class="waves" aria-hidden="true"></div>
-        <div class="disc" id="disc">
-          <span class="hub"></span>
-        </div>
+      </div>
+      <canvas id="viz" aria-hidden="true"></canvas>
+      <div class="disc" id="disc">
+        <span class="hub"></span>
       </div>
       <button class="cover" id="cover" type="button">
         <span class="cover-foot">Tap to open</span>
@@ -65,6 +66,7 @@
   </div>
 </main>
 <audio id="audio" preload="metadata"></audio>
-<script src="script.js?v=5"></script>
+<script src="script.js?v=6"></script>
+<script src="viz.js?v=6"></script>
 </body>
 </html>

@@ -1,0 +1,234 @@
+// Beat effects. Add a song here to give it one: YouTube id -> style.
+// Each id needs beats/<id>.json: loudness of 6 pitch ranges (bass to treble), 25 times a second.
+// It holds no audio, only levels, and lets the effect follow a YouTube video the page cannot hear.
+const EFFECTS = {
+  'u_hpZueWI9g': 'spikes',  // SHOCK
+  'QERKD90hG98': 'bars',    // IF I
+  'GCedXwbwMfQ': 'mesh',    // NALLY-NA
+};
+const FPS = 25, RAYS = 132, LINES = 260;
+const viz = $('viz'), pen = viz.getContext('2d'), disc = $('disc');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const maps = new Map();              // song + source -> beat map, or null while loading
+let effect = null, frameId = 0, lastFrame = -1;
+let pulse = 0, power = .4, level = Array(6).fill(.35);
+const spikes = { bars: new Float32Array(RAYS), spikes: new Float32Array(LINES * 2) };
+
+/* ---------- Beat maps ---------- */
+// Finds how hard each beat hits and how intense each part of the song is.
+function beatMap(bands) {
+  const n = bands[0].length, hit = new Float32Array(n), full = new Float32Array(n), power = new Float32Array(n);
+  const top = (a, p) => Float32Array.from(a).sort()[Math.floor(a.length * p)] || 1;
+  for (let i = 0; i < n; i++) {
+    full[i] = (bands[0][i] * 1.5 + bands[1][i] * 1.2 + bands[2][i] + bands[3][i] + bands[4][i] + bands[5][i]) / 6.7;
+    for (const [b, w] of [[0, 1], [1, .7], [3, .35], [4, .35]]) {
+      const before = i > 2 ? Math.min(bands[b][i - 1], bands[b][i - 2], bands[b][i - 3]) : bands[b][i];
+      hit[i] += w * Math.max(0, bands[b][i] - before);
+    }
+  }
+  const hard = top(hit, .97), loud = top(full, .9);
+  let sum = 0;
+  const half = FPS;                  // average over about 2 seconds
+  for (let i = 0; i < n + half; i++) {
+    if (i < n) sum += full[i];
+    if (i >= half * 2) sum -= full[i - half * 2];
+    if (i >= half) power[i - half] = Math.min(1, sum / Math.min(i + 1, half * 2) / loud);
+  }
+  for (let i = 0; i < n; i++) hit[i] = Math.min(1, hit[i] / hard);
+  return { bands, hit, power, n };
+}
+async function mapFromYouTube(id) {
+  const res = await fetch(`beats/${id}.json`);
+  if (!res.ok) throw new Error('no beat map');
+  return beatMap((await res.json()).bands.map(s => Float32Array.from(s, c => (c.charCodeAt(0) - 48) / 63)));
+}
+// The owner's file can be a different edit from the video, so it is measured on the phone itself.
+async function mapFromFile(file) {
+  const rate = 16000, raw = await file.arrayBuffer();
+  const sound = await new OfflineAudioContext(1, 1, rate).decodeAudioData(raw);
+  const bands = [], size = rate / FPS;
+  for (const [low, high] of [[0, 90], [90, 200], [200, 600], [600, 2000], [2000, 6000], [6000, 0]]) {
+    const ctx = new OfflineAudioContext(1, sound.length, rate), src = ctx.createBufferSource();
+    src.buffer = sound;
+    let node = src;
+    for (const [type, freq] of [['highpass', low], ['highpass', low], ['lowpass', high], ['lowpass', high]]) {
+      if (!freq) continue;
+      const f = ctx.createBiquadFilter();
+      f.type = type; f.frequency.value = freq;
+      node.connect(f); node = f;
+    }
+    node.connect(ctx.destination);
+    src.start();
+    const d = (await ctx.startRendering()).getChannelData(0), out = new Float32Array(Math.floor(d.length / size));
+    for (let i = 0; i < out.length; i++) {
+      let s = 0;
+      for (let k = i * size; k < (i + 1) * size; k++) s += d[k] * d[k];
+      out[i] = Math.sqrt(s / size);
+    }
+    const peak = Float32Array.from(out).sort()[Math.floor(out.length * .99)] || 1;
+    bands.push(out.map(v => Math.min(1, v / peak)));
+  }
+  return beatMap(bands);
+}
+const songKey = () => {
+  const id = SONGS[current].id, f = files.get(id);
+  return f ? `${id}|${f.name}|${f.size}` : id;
+};
+function loadMap() {
+  const key = songKey(), id = SONGS[current].id, file = files.get(id);
+  if (maps.has(key)) return;
+  maps.set(key, null);
+  (file ? mapFromFile(file) : mapFromYouTube(id)).then(m => maps.set(key, m)).catch(() => maps.delete(key));
+}
+
+/* ---------- Song position ---------- */
+// YouTube only reports its position a few times a second, so fill in the gaps.
+let seen = -1, anchor = 0, anchorAt = 0;
+function songTime(now) {
+  if (files.has(SONGS[current].id)) return audio.currentTime;
+  if (!ytReady) return 0;
+  const t = yt.getCurrentTime() || 0, speed = (yt.getPlaybackRate && yt.getPlaybackRate()) || 1;
+  const guess = anchor + (now - anchorAt) / 1000 * speed;
+  if (t !== seen) {
+    seen = t;
+    if (Math.abs(t - guess) > .06) { anchor = t; anchorAt = now; return t; }
+  }
+  return Math.min(guess, t + 1);
+}
+
+/* ---------- Drawing ---------- */
+function advance(now) {
+  const map = maps.get(songKey());
+  if (!map) return;
+  const at = songTime(now) * FPS, i = Math.floor(at);
+  if (i === lastFrame || i < 0 || i >= map.n) return;
+  // Catch up on skipped frames so a beat is never missed on a slow phone.
+  const from = i > lastFrame && i - lastFrame < 8 ? lastFrame + 1 : i;
+  for (let f = from; f <= i; f++) {
+    power = map.power[f];
+    pulse = Math.max(pulse * .8, map.hit[f] * (.25 + .75 * power));
+    for (let b = 0; b < 6; b++) level[b] = Math.max(level[b] * .78, map.bands[b][f] * (.3 + .7 * power));
+    refill(.74);
+  }
+  lastFrame = i;
+}
+// Each bar jumps up at once and falls back smoothly.
+function refill(fall) {
+  const a = spikes[effect];
+  if (!a) return;
+  for (let k = 0; k < a.length; k++) {
+    let u;
+    if (effect === 'bars') u = 1 - Math.abs(k / RAYS * 2 - 1);
+    else u = Math.abs((k % LINES) / LINES * 2 - 1);
+    const b = u * 5, lo = Math.floor(b), hi = Math.min(5, lo + 1);
+    const here = level[lo] + (level[hi] - level[lo]) * (b - lo);
+    const target = (here * .55 + pulse * .75) * (.12 + .88 * Math.random() ** 2.4);
+    a[k] = Math.max(a[k] * fall, target);
+  }
+}
+function draw(now) {
+  const w = viz.width, h = viz.height, dpr = viz.dpr, R = disc.offsetHeight / 2;
+  pen.setTransform(1, 0, 0, 1, 0, 0);
+  pen.clearRect(0, 0, w, h);
+  pen.setTransform(dpr, 0, 0, dpr, w / 2, h / 2);
+  pen.strokeStyle = pen.fillStyle = viz.ink;
+  pen.globalAlpha = 1;
+  pen.setLineDash([]);
+  if (effect === 'spikes') drawSpikes(R, w / dpr);
+  if (effect === 'bars') drawBars(R);
+  if (effect === 'mesh') drawMesh(R, songTime(now));
+  disc.style.transform = `translateY(${(-pulse * 2).toFixed(2)}%) scale(${(1 + pulse * .13).toFixed(4)})`;
+}
+function drawSpikes(R, width) {
+  const tall = R * 2.5, a = spikes.spikes, gap = width / LINES;
+  const fade = pen.createLinearGradient(0, -tall, 0, tall);
+  for (const [stop, alpha] of [[0, 0], [.2, .22], [.42, .75], [.5, 1], [.58, .75], [.8, .22], [1, 0]])
+    fade.addColorStop(stop, `rgb(${viz.rgb} / ${alpha})`);
+  pen.strokeStyle = fade;
+  for (const [wide, alpha] of [[4, .16], [1.3, 1]]) {      // soft glow, then the sharp line
+    pen.lineWidth = wide;
+    pen.globalAlpha = alpha;
+    pen.beginPath();
+    for (let k = 0; k < LINES; k++) {
+      const x = (k + .5) * gap - width / 2, near = .4 + .6 * Math.exp(-((x / (R * 1.9)) ** 2));
+      pen.moveTo(x, -a[k] * near * tall);
+      pen.lineTo(x, a[k + LINES] * near * tall);
+    }
+    pen.stroke();
+  }
+  pen.globalAlpha = .18;
+  pen.fillRect(-width / 2, -4 - pulse * 5, width, 8 + pulse * 10);
+  pen.globalAlpha = 1;
+  pen.fillRect(-width / 2, -1, width, 2);
+}
+function drawBars(R) {
+  const inner = R * (1.07 + pulse * .13), a = spikes.bars;
+  pen.lineWidth = Math.PI * 2 * inner / RAYS * .56;
+  for (let k = 0; k < RAYS; k++) {
+    const t = k / RAYS * Math.PI * 2 - Math.PI / 2, c = Math.cos(t), s = Math.sin(t);
+    const solid = inner + R * .07, end = solid + R * 1.25 * a[k];
+    pen.setLineDash([]);
+    pen.beginPath(); pen.moveTo(c * inner, s * inner); pen.lineTo(c * solid, s * solid); pen.stroke();
+    pen.setLineDash([2.6, 2.2]);
+    pen.beginPath(); pen.moveTo(c * (solid + 2), s * (solid + 2)); pen.lineTo(c * end, s * end); pen.stroke();
+  }
+}
+function drawMesh(R, t) {
+  const threads = 30, swell = R * (.07 + .12 * power + .26 * pulse), base = R * (1.1 + pulse * .13) + swell * 1.6;
+  pen.lineWidth = .9;
+  pen.setLineDash([1.6, 1.5]);
+  for (let k = 0; k < threads; k++) {
+    const m = k / (threads - 1);
+    pen.globalAlpha = k === 0 || k === threads - 1 ? 1 : .5;
+    pen.beginPath();
+    for (let d = 0; d <= 360; d += 3) {
+      const q = d * Math.PI / 180;
+      const one = Math.sin(3 * q + t * .7) + .6 * Math.sin(5 * q - t * 1.1 + 1);
+      const two = Math.sin(4 * q - t * .6 + 2) + .6 * Math.sin(2 * q + t * .9);
+      const r = base + swell * (one * (1 - m) + two * m);
+      pen.lineTo(Math.cos(q) * r, Math.sin(q) * r);
+    }
+    pen.stroke();
+  }
+}
+
+/* ---------- Start and stop ---------- */
+function fit() {
+  if (!effect) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  viz.dpr = dpr;
+  viz.width = Math.round(viz.offsetWidth * dpr);
+  viz.height = Math.round(viz.offsetHeight * dpr);
+  // Read the colour through a canvas pixel, so any CSS colour format works.
+  const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  c.fillStyle = getComputedStyle(viz).color;
+  c.fillRect(0, 0, 1, 1);
+  viz.rgb = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).join(' ');
+  viz.ink = `rgb(${viz.rgb})`;
+  draw(performance.now());
+}
+function loop(now) {
+  frameId = 0;
+  if (!effect || !playing || calm.matches) return;
+  advance(now);
+  draw(now);
+  frameId = requestAnimationFrame(loop);
+}
+// Called by script.js whenever the song or the play state changes.
+function updateEffect(recolour) {
+  const next = EFFECTS[SONGS[current].id] || null, key = songKey();
+  document.body.classList.toggle('beat', !!next);
+  if (next !== effect || key !== viz.key) {
+    effect = next; viz.key = key;
+    lastFrame = seen = -1; pulse = 0; power = .4; level.fill(.3);
+    disc.style.transform = '';
+    if (effect) { spikes.bars.fill(0); spikes.spikes.fill(0); refill(0); }
+    recolour = true;
+  }
+  if (!effect) return;
+  if (recolour) fit();
+  loadMap();
+  if (playing && !frameId) frameId = requestAnimationFrame(loop);
+}
+new ResizeObserver(fit).observe($('case'));
+if (viz.key === undefined && document.querySelector('.list li')) updateEffect();

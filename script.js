@@ -4,7 +4,7 @@
 const ALBUMS = {
   shock:    { name: 'SHOCK', year: 2026, color: '#2c2c2e', on: '#ececec', accent: '#d4d4d4',
               link: 'shock-single/6826961052', art: 'Music221/v4/4b/84/dd/4b84dd0d-019a-4355-b617-b197d8261a63/8809519881481_cover.jpg' },
-  newwav:   { name: 'NEW WAV', year: 2026, color: '#c5c5c5', on: '#1b1b1c', accent: '#1b1b1c',
+  newwav:   { name: 'NEW WAV', year: 2026, color: '#151516', on: '#e9e9e9', accent: '#c5c5c5',
               link: '4th-mini-album-new-wav-ep/6773955326', art: 'Music211/v4/14/1e/a1/141ea1c6-5d7f-6f03-3dde-c623fd7768a0/8809519881320_cover.jpg' },
   pleasure: { name: 'PLEASURE', year: 2025, color: '#f2b051', on: '#4f1503', accent: '#b92c08',
               link: 'special-mini-album-pleasure-ep/1798914503', art: 'Music221/v4/a9/9e/70/a99e70e3-fd12-442f-d1e5-26bc87ab6295/8800303086518_cover.jpg' },
@@ -81,6 +81,7 @@ function setPlaying(on) {
   $('play').setAttribute('aria-label', on ? 'Pause' : 'Play');
   $('playIcon').setAttribute('d', on ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z');
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = on ? 'playing' : 'paused';
+  if (window.updateEffect) updateEffect();
 }
 function render() {
   const s = SONGS[current], own = files.has(s.id);
@@ -110,6 +111,7 @@ function render() {
     return li;
   }));
   $('clear').hidden = !files.size;
+  if (window.updateEffect) updateEffect(true);
 }
 
 /* ---------- Playback ---------- */
