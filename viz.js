@@ -5,7 +5,7 @@ const EFFECTS = {
   'u_hpZueWI9g': 'spikes',  // SHOCK
   'QERKD90hG98': 'bars',    // IF I
   'GCedXwbwMfQ': 'mesh',    // NALLY-NA
-  'R55VGD7aYUI': 'autumn',  // YELLOW
+  'R55VGD7aYUI': 'spring',  // YELLOW
 };
 const FPS = 25, RAYS = 132, LINES = 260;
 const viz = $('viz'), pen = viz.getContext('2d'), disc = $('disc');
@@ -139,8 +139,8 @@ function draw(now) {
   if (effect === 'spikes') drawSpikes(R, w / dpr);
   if (effect === 'bars') drawBars(R);
   if (effect === 'mesh') drawMesh(R, songTime(now));
-  if (effect === 'autumn') {
-    drawAutumn(R, w / dpr, h / dpr, now);
+  if (effect === 'spring') {
+    drawSpring(R, w / dpr, h / dpr, now);
     disc.style.transform = `scale(${(1 + soft * .07).toFixed(4)})`;
     return;
   }
@@ -199,53 +199,72 @@ function drawMesh(R, t) {
   }
 }
 
-// A warm glow that breathes with the song, and ginkgo leaves drifting down past the disc.
-const GINKGO = new Path2D('M0 .35C-.25 .2-.75 .1-1-.22C-.88-.58-.45-.82-.1-.76Q-.05-.5 0-.34Q.05-.5 .1-.76C.45-.82 .88-.58 1-.22C.75 .1 .25 .2 0 .35Z');
-const VEINS = new Path2D('M0 .32Q-.3 0-.72-.3M0 .32Q-.16-.1-.36-.6M0 .32Q.3 0 .72-.3M0 .32Q.16-.1 .36-.6');
-const STEM = new Path2D('M0 .3Q.02 .7 .2 1.05');
-const LEAF_COLOURS = ['#ffd84d', '#f9bd2b', '#ffe694', '#e8862b', '#cf5a1c'];
+// Hazy spring sunlight that breathes with the song, with blossoms carried past on a breeze.
+const PETAL = new Path2D('M0 1C-.55 .55-.78-.05-.55-.6C-.45-.85-.2-.98-.1-.95Q-.03-.85 0-.7Q.03-.85 .1-.95C.2-.98 .45-.85 .55-.6C.78-.05 .55 .55 0 1Z');
+const CREASE = new Path2D('M0 .85Q.05 .1 0-.45');
+const FORSYTHIA = new Path2D([0, 1, 2, 3].map(q => {       // four slim petals
+  const p = (x, y) => [[x, y], [-y, x], [-x, -y], [y, -x]][q].map(n => n.toFixed(2)).join(' ');
+  return `M0 0C${p(-.42, -.3)} ${p(-.3, -.9)} ${p(0, -1)}C${p(.3, -.9)} ${p(.42, -.3)} 0 0Z`;
+}).join(''));
+const PETAL_COLOURS = ['#fff6f3', '#ffdbe0', '#ffc2cd', '#fba9ba'];
 const wide = matchMedia('(min-width:900px)');
-const leaves = Array.from({ length: 26 }, (_, k) => ({
-  x: Math.random() - .5, y: (k + Math.random()) / 26 - .5, near: .45 + .55 * ((k * 7) % 26) / 25,
-  turn: Math.random() * 6.3, flip: Math.random() * 6.3, sway: Math.random() * 6.3, colour: LEAF_COLOURS[k % 5],
+const blossoms = Array.from({ length: 34 }, (_, k) => ({
+  x: Math.random() - .5, y: (k + Math.random()) / 34 - .5, near: .45 + .55 * ((k * 11) % 34) / 33,
+  turn: Math.random() * 6.3, flip: Math.random() * 6.3, sway: Math.random() * 6.3,
+  flower: k % 5 === 0, colour: PETAL_COLOURS[k % 4],
 })).sort((a, b) => a.near - b.near);
-let leavesAt = 0;
-function drawAutumn(R, width, height, now) {
-  const dt = Math.min(.05, Math.max(0, (now - leavesAt) / 1000)) * playing;
-  leavesAt = now;
+// Blurry spots of light, like sun through branches in an old photo.
+const lights = Array.from({ length: 9 }, (_, k) => {
+  const t = k * 2.4 + .6, d = .17 + .2 * ((k * 4) % 9) / 8;
+  return { x: Math.cos(t) * d, y: Math.sin(t) * d, size: .22 + .3 * ((k * 5) % 9) / 8, phase: k * 1.7 };
+});
+let springAt = 0, springTime = 0;
+function drawSpring(R, width, height, now) {
+  const dt = Math.min(.05, Math.max(0, (now - springAt) / 1000)) * playing;
+  springAt = now;
+  springTime += dt;
   for (const [size, alpha] of [[2.5, .5], [1.75, .55]]) {
     const r = Math.min(R * size * (.82 + soft * .5), height / 2), glow = pen.createRadialGradient(0, 0, R * .6, 0, 0, r);
-    const rgb = wide.matches ? '255 240 190' : '255 196 84';
+    const rgb = wide.matches ? '255 241 205' : '255 205 130';
     for (const [stop, a] of [[0, 1], [.35, .55], [.7, .15], [1, 0]]) glow.addColorStop(stop, `rgb(${rgb} / ${a})`);
     pen.globalAlpha = alpha * (.55 + soft * .7);
     pen.fillStyle = glow;
     pen.beginPath(); pen.arc(0, 0, r, 0, 7); pen.fill();
   }
-  for (const l of leaves) {
+  for (const l of lights) {
+    const twinkle = .5 + .5 * Math.sin(springTime * .5 + l.phase);
+    pen.globalAlpha = (.1 + .2 * twinkle) * (.6 + soft);
+    const x = l.x * width + Math.sin(springTime * .2 + l.phase) * R * .12, y = l.y * height, r = R * l.size * (1 + soft * .25);
+    const blur = pen.createRadialGradient(x, y, r * .55, x, y, r), rgb = wide.matches ? '255 243 214' : '255 217 160';
+    blur.addColorStop(0, `rgb(${rgb} / 1)`);
+    blur.addColorStop(1, `rgb(${rgb} / 0)`);
+    pen.fillStyle = blur;
+    pen.beginPath(); pen.arc(x, y, r, 0, 7); pen.fill();
+  }
+  for (const l of blossoms) {
     const breeze = 1 + soft * 1.6;
     l.sway += dt * (.7 + .5 * l.near);
-    l.flip += dt * (.5 + .5 * l.near) * breeze;
-    l.turn += dt * .35 * Math.cos(l.sway) * breeze;
-    l.x += dt * (.012 + .05 * Math.sin(l.sway)) * breeze;
-    l.y += dt * (.035 + .035 * l.near) * (.8 + soft * .5);
+    l.flip += dt * (.6 + .6 * l.near) * breeze;
+    l.turn += dt * (.12 + .4 * Math.cos(l.sway)) * breeze;
+    l.x += dt * (.022 + .03 * Math.sin(l.sway)) * breeze;
+    l.y += dt * (.026 + .03 * l.near + .012 * Math.cos(l.sway)) * (.8 + soft * .5);
     if (l.y > .5) { l.y = -.5; l.x = Math.random() - .5; }
     if (l.x > .5) l.x -= 1;
-    if (l.x < -.5) l.x += 1;
-    const size = R * .17 * l.near;
+    const size = R * (l.flower ? .15 : .135) * l.near;
     pen.save();
     pen.translate(l.x * width, l.y * height);
     pen.rotate(l.turn);
-    pen.scale(size * (.3 + .7 * Math.abs(Math.cos(l.flip))), size);
-    pen.globalAlpha = Math.min(1, (.5 - Math.abs(l.y)) * 7) * (.45 + .55 * l.near);   // fade in at the top, out at the bottom
-    pen.fillStyle = l.colour;
-    pen.strokeStyle = '#8a3a0a';
-    pen.lineCap = 'round';
-    pen.fill(GINKGO);
-    pen.lineWidth = .09;
-    pen.stroke(STEM);
-    pen.globalAlpha *= .35;
-    pen.lineWidth = .04;
-    pen.stroke(VEINS);
+    pen.scale(size * (l.flower ? .75 + .25 * Math.cos(l.flip) : .35 + .65 * Math.abs(Math.cos(l.flip))), size);
+    pen.globalAlpha = Math.min(1, (.5 - Math.abs(l.y)) * 7, (.5 - Math.abs(l.x)) * 9) * (.5 + .5 * l.near);   // fade at every edge
+    if (l.flower) {
+      pen.fillStyle = '#ffe23d'; pen.fill(FORSYTHIA);
+      pen.strokeStyle = '#d98a00'; pen.lineWidth = .06; pen.stroke(FORSYTHIA);
+      pen.fillStyle = '#d98a00'; pen.beginPath(); pen.arc(0, 0, .16, 0, 7); pen.fill();
+    } else {
+      pen.fillStyle = l.colour; pen.fill(PETAL);
+      pen.strokeStyle = '#e0708a'; pen.lineCap = 'round';
+      pen.globalAlpha *= .55; pen.lineWidth = .07; pen.stroke(PETAL); pen.stroke(CREASE);
+    }
     pen.restore();
   }
 }
