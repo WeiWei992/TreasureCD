@@ -56,7 +56,7 @@ async function loadFiles() {
 const clock = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
 function isLight(hex) {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-  return r * .299 + g * .587 + b * .114 > 145;
+  return r * .299 + g * .587 + b * .114 > 115;
 }
 function setPlaying(on) {
   playing = on;
@@ -70,6 +70,7 @@ function render() {
   document.documentElement.style.setProperty('--c', s.color);
   document.documentElement.style.setProperty('--on', isLight(s.color) ? '#14161f' : '#fff');
   $('title').textContent = $('discTitle').textContent = s.title;
+  $('title').style.setProperty('--len', s.title.length);
   $('source').textContent = own ? 'From your file' : 'From YouTube';
   $('videoBox').hidden = own;
   $('seekBox').hidden = !own;

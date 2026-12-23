@@ -25,15 +25,18 @@ button,.add{cursor:pointer;touch-action:manipulation}
 .cover-foot{display:flex;justify-content:space-between;gap:12px}
 .open .cover{transform:rotateY(-125deg);opacity:0;visibility:hidden}
 
-.player{padding:22px 0 18px;text-align:center}
-h1{margin:0;font-weight:900;font-stretch:135%;font-size:30px;line-height:1.1}
+main{display:flex;flex-direction:column}
+.deck,.side,.player{display:contents}
+.stage{order:1}h1{order:2}.source{order:3}.video{order:4}.seek{order:5}.controls{order:6}.list{order:7}.files{order:8}footer{order:9}
+.source,h1{text-align:center}
+h1{margin:22px 0 0;font-weight:900;font-stretch:135%;font-size:30px;line-height:1.1}
 .source{margin:4px 0 14px;color:var(--soft);font-size:14px}
 .source a{color:inherit}
 .video{aspect-ratio:16/9;min-height:200px;width:100%;background:#0c0e14;border-radius:8px;overflow:hidden}
 .video iframe,.video>div{width:100%;height:100%;border:0;display:block}
 .seek{display:flex;align-items:center;gap:12px;font-size:14px;font-variant-numeric:tabular-nums}
 .seek input{flex:1;min-width:0;height:44px;accent-color:var(--ink)}
-.controls{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:14px}
+.controls{display:flex;justify-content:center;align-items:center;gap:22px;margin:14px 0 18px}
 .controls button{width:52px;height:52px;border:0;border-radius:50%;background:none;display:grid;place-items:center}
 .controls svg{width:26px;fill:currentColor}
 .controls .play{width:68px;height:68px;background:var(--ink);color:#fff}
@@ -56,3 +59,48 @@ h2{font-size:20px;font-weight:850;margin:0 0 4px}
 .clear{min-height:44px;padding:0;border:0;background:none;text-decoration:underline}
 footer{margin-top:28px;font-size:13px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){.disc{animation:none}.cover,body{transition:none}}
+
+/* Tablets */
+@media (min-width:600px){main{max-width:600px}}
+
+/* Computers: the disc on a full-height panel in the song's colour, everything else beside it */
+@media (min-width:900px){
+  main{--case:min(30vw,52vh);display:grid;grid-template-columns:46fr 54fr;max-width:none;padding:0;min-height:100vh}
+  .deck{display:flex;flex-direction:column;justify-content:center;align-items:center;position:sticky;top:0;height:100vh;padding:20px 3vw;overflow:clip;isolation:isolate;background:var(--c);color:var(--on);transition:background .6s}
+  .stage{width:var(--case)}
+  /* disc grooves spreading out from the case */
+  .stage::before{content:"";position:absolute;z-index:-1;left:50%;top:calc(50% + 13px);width:200vmax;height:200vmax;transform:translate(-50%,-50%);border-radius:50%;opacity:.13;background:repeating-radial-gradient(circle,transparent 0 3.4vh,var(--on) 3.4vh calc(3.4vh + 2px))}
+  .case{width:var(--case)}
+  .tray{background:#ffffffc7}
+  .hub{background:#eceef4}
+  .cover-name{font-size:calc(var(--case)*.21)}
+  .disc-title{font-size:calc(var(--case)*.07)}
+  .player{display:block;order:2;width:100%;text-align:center}
+  h1{margin-top:3vh;font-stretch:150%;line-height:.95;white-space:nowrap;font-size:min(13vh,calc(38vw/(var(--len)*.98)))}
+  .source{color:inherit;margin:1.2vh 0 0}
+  .seek{max-width:420px;margin:auto}
+  .seek input{accent-color:var(--on)}
+  .controls{margin:1.8vh 0 0}
+  .controls .play{background:var(--on);color:var(--c)}
+  .controls button:hover{transform:scale(1.06)}
+  .deck :focus-visible{outline-color:var(--on)}
+
+  .side{display:block;width:100%;max-width:1080px;padding:36px clamp(28px,3.4vw,64px);align-self:center}
+  .video{width:min(100%,92vh);margin-bottom:22px}
+  .list{display:grid;grid-template-rows:repeat(6,auto);grid-auto-flow:column;grid-auto-columns:1fr;column-gap:32px}
+  .list button{padding:8px;transition:background .2s}
+  .list button:hover{background:#ffffff80}
+  .list [aria-current=true]{background:var(--c);color:var(--on)}
+  .list [aria-current=true] .tag{color:inherit}
+  .list [aria-current=true] .dot{background:radial-gradient(circle,var(--c) 0 22%,transparent 24%),var(--on)}
+  .files{display:grid;grid-template-columns:1fr auto;column-gap:32px;align-items:center}
+  .files>*{grid-column:1/-1}
+  .files h2,.files h2+p{grid-column:1;margin-bottom:0}
+  .files .add{grid-column:2;grid-row:1/3}
+}
+@media (min-width:900px) and (max-width:1199px){
+  .list{column-gap:16px}
+  .name,.list [aria-current=true] .name{font-size:14px;font-stretch:88%;white-space:nowrap}
+  .files{display:block}
+  .files h2+p{margin-bottom:14px}
+}
