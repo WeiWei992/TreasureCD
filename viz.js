@@ -6,6 +6,7 @@ const EFFECTS = {
   'QERKD90hG98': 'bars',    // IF I
   'GCedXwbwMfQ': 'mesh',    // NALLY-NA
   'R55VGD7aYUI': 'spring',  // YELLOW
+  'gxeyC1cPJsA': 'stadium', // BONA BONA
 };
 const FPS = 25, RAYS = 132, LINES = 260;
 const viz = $('viz'), pen = viz.getContext('2d'), disc = $('disc');
@@ -111,6 +112,11 @@ function advance(now) {
     soft += (Math.max(power * .45, pulse) - soft) * .16;     // the same beat, but slow and gentle
     for (let b = 0; b < 6; b++) level[b] = Math.max(level[b] * .78, map.bands[b][f] * (.3 + .7 * power));
     refill(.74);
+    const h = map.hit;
+    if (h[f] > .45 && h[f] >= h[f - 1] && h[f] > h[f + 1] && ON_BEAT[effect]) {
+      beatCount++;
+      ON_BEAT[effect](h[f] * (.3 + .7 * power));
+    }
   }
   lastFrame = i;
 }
@@ -128,30 +134,36 @@ function refill(fall) {
     a[k] = Math.max(a[k] * fall, target);
   }
 }
+let drawnAt = 0;
 function draw(now) {
-  const w = viz.width, h = viz.height, dpr = viz.dpr, R = disc.offsetHeight / 2;
+  const dpr = viz.dpr, W = viz.width / dpr, H = viz.height / dpr, R = disc.offsetHeight / 2, accent = viz.accent;
+  stepThemes(Math.min(.05, Math.max(0, (now - drawnAt) / 1000)) * playing);
+  drawnAt = now;
   pen.setTransform(1, 0, 0, 1, 0, 0);
-  pen.clearRect(0, 0, w, h);
-  pen.setTransform(dpr, 0, 0, dpr, w / 2, h / 2);
-  pen.strokeStyle = pen.fillStyle = viz.ink;
-  pen.globalAlpha = 1;
-  pen.setLineDash([]);
-  if (effect === 'spikes') drawSpikes(R, w / dpr);
-  if (effect === 'bars') drawBars(R);
-  if (effect === 'mesh') drawMesh(R, songTime(now));
+  pen.clearRect(0, 0, viz.width, viz.height);
+  pen.setTransform(dpr, 0, 0, dpr, viz.width / 2, viz.height / 2);
+  const plain = () => { pen.strokeStyle = pen.fillStyle = viz.ink; pen.globalAlpha = 1; pen.lineCap = 'butt'; pen.setLineDash([]); };
+  plain();
+  if (effect === 'spikes') { shockBack(R, W, H, accent); plain(); drawSpikes(R, W, accent); shockFront(R, accent); }
+  if (effect === 'bars') { streetBack(R, W, H, accent); plain(); drawBars(R); plain(); streetFront(R, accent, viz.ink); }
+  if (effect === 'mesh') { partyBack(R); plain(); drawMesh(R, songTime(now)); plain(); partyFront(R); }
+  if (effect === 'stadium') drawStadium(R, W, H);
   if (effect === 'spring') {
-    drawSpring(R, w / dpr, h / dpr, now);
+    drawSpring(R, W, H);
     disc.style.transform = `scale(${(1 + soft * .07).toFixed(4)})`;
     return;
   }
   disc.style.transform = `translateY(${(-pulse * 2).toFixed(2)}%) scale(${(1 + pulse * .13).toFixed(4)})`;
+  $('title').style.setProperty('--hit', pulse.toFixed(3));
+  $('title').style.setProperty('--side', beatCount % 2 ? 1 : -1);
 }
-function drawSpikes(R, width) {
+function drawSpikes(R, width, colour) {
   const tall = R * 2.5, a = spikes.spikes, gap = width / LINES;
   const fade = pen.createLinearGradient(0, -tall, 0, tall);
   for (const [stop, alpha] of [[0, 0], [.2, .22], [.42, .75], [.5, 1], [.58, .75], [.8, .22], [1, 0]])
-    fade.addColorStop(stop, `rgb(${viz.rgb} / ${alpha})`);
+    fade.addColorStop(stop, tint(alpha === 1 ? '#ffffff' : colour, alpha));
   pen.strokeStyle = fade;
+  pen.fillStyle = colour;
   for (const [wide, alpha] of [[4, .16], [1.3, 1]]) {      // soft glow, then the sharp line
     pen.lineWidth = wide;
     pen.globalAlpha = alpha;
@@ -182,11 +194,12 @@ function drawBars(R) {
 }
 function drawMesh(R, t) {
   const threads = 30, swell = R * (.07 + .12 * power + .26 * pulse), base = R * (1.1 + pulse * .13) + swell * 1.6;
-  pen.lineWidth = .9;
-  pen.setLineDash([1.6, 1.5]);
+  pen.lineWidth = 1.3;
+  pen.setLineDash([2.2, 1.4]);
   for (let k = 0; k < threads; k++) {
     const m = k / (threads - 1);
-    pen.globalAlpha = k === 0 || k === threads - 1 ? 1 : .5;
+    pen.globalAlpha = k === 0 || k === threads - 1 ? 1 : .75;
+    pen.strokeStyle = `hsl(${(310 + m * 230 + t * 25) % 360} 100% 66%)`;
     pen.beginPath();
     for (let d = 0; d <= 360; d += 3) {
       const q = d * Math.PI / 180;
@@ -218,11 +231,8 @@ const lights = Array.from({ length: 9 }, (_, k) => {
   const t = k * 2.4 + .6, d = .17 + .2 * ((k * 4) % 9) / 8;
   return { x: Math.cos(t) * d, y: Math.sin(t) * d, size: .22 + .3 * ((k * 5) % 9) / 8, phase: k * 1.7 };
 });
-let springAt = 0, springTime = 0;
-function drawSpring(R, width, height, now) {
-  const dt = Math.min(.05, Math.max(0, (now - springAt) / 1000)) * playing;
-  springAt = now;
-  springTime += dt;
+function drawSpring(R, width, height) {
+  const dt = tick, springTime = stageTime;
   for (const [size, alpha] of [[2.5, .5], [1.75, .55]]) {
     const r = Math.min(R * size * (.82 + soft * .5), height / 2), glow = pen.createRadialGradient(0, 0, R * .6, 0, 0, r);
     const rgb = wide.matches ? '255 241 205' : '255 205 130';
@@ -282,6 +292,8 @@ function fit() {
   c.fillRect(0, 0, 1, 1);
   viz.rgb = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).join(' ');
   viz.ink = `rgb(${viz.rgb})`;
+  viz.accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  if (effect === 'bars') paintWall(disc.offsetHeight / 2, viz.offsetWidth, viz.offsetHeight, dpr, viz.accent);
   draw(performance.now());
 }
 function loop(now) {
@@ -299,6 +311,8 @@ function updateEffect(recolour) {
     effect = next; viz.key = key;
     lastFrame = seen = -1; pulse = 0; soft = .3; power = .4; level.fill(.3);
     disc.style.transform = '';
+    document.body.dataset.fx = effect || '';
+    resetThemes(); march = 0;
     if (effect) { spikes.bars.fill(0); spikes.spikes.fill(0); refill(0); }
     recolour = true;
   }

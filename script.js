@@ -20,13 +20,18 @@ const ALBUMS = {
 const artUrl = (album, size) => `https://is1-ssl.mzstatic.com/image/thumb/${album.art}/${size}x${size}bb.jpg`;
 
 // Edit this list to change the CD. `id` is the part after "v=" in a YouTube link.
+// `look` gives a song its own colours in place of the album's, on a dark page.
 // `match` holds words looked for in the names of the song files you add.
 const SONGS = [
-  { title: 'SHOCK',       id: 'u_hpZueWI9g', album: 'shock', match: ['shock'] },
-  { title: 'IF I',        id: 'QERKD90hG98', album: 'newwav', match: ['ifi'] },
-  { title: 'NALLY-NA',    id: 'GCedXwbwMfQ', album: 'newwav', match: ['nallyna', 'nallina', '난리나'] },
+  { title: 'SHOCK',       id: 'u_hpZueWI9g', album: 'shock', match: ['shock'],
+    look: { color: '#08090c', on: '#eef3ea', accent: '#c9ff1f' } },
+  { title: 'IF I',        id: 'QERKD90hG98', album: 'newwav', match: ['ifi'],
+    look: { color: '#161515', on: '#f4efe6', accent: '#ff3a1d' } },
+  { title: 'NALLY-NA',    id: 'GCedXwbwMfQ', album: 'newwav', match: ['nallyna', 'nallina', '난리나'],
+    look: { color: '#4a12c4', on: '#fff04a', accent: '#ff4fa8' } },
   { title: 'YELLOW',      id: 'R55VGD7aYUI', album: 'pleasure', match: ['yellow'] },
-  { title: 'BONA BONA',   id: 'gxeyC1cPJsA', album: 'reboot', match: ['bonabona'] },
+  { title: 'BONA BONA',   id: 'gxeyC1cPJsA', album: 'reboot', match: ['bonabona'],
+    look: { color: '#0e0f12', on: '#f2f4f8', accent: '#cfd5de' } },
   { title: 'JIKJIN',      id: 'ZJaKdBBzUYk', album: 'second1', match: ['jikjin', 'jikjik', '직진'] },
   { title: 'DARARI',      id: 'gNV4lf1JTTM', album: 'second1', match: ['darari', '다라리'] },
   { title: 'B.O.M.B',     id: 'aEiDjCahisU', album: 'reboot', match: ['bomb'] },
@@ -85,11 +90,12 @@ function setPlaying(on) {
 }
 function render() {
   const s = SONGS[current], own = files.has(s.id);
-  const al = ALBUMS[s.album], root = document.documentElement.style;
+  const al = { ...ALBUMS[s.album], ...s.look }, root = document.documentElement.style;
   root.setProperty('--c', al.color);
   root.setProperty('--on', al.on);
   root.setProperty('--accent', al.accent);
   root.setProperty('--art', `url("${artUrl(al, 600)}")`);
+  document.documentElement.classList.toggle('dark', !!s.look);
   $('title').textContent = s.title;
   $('album').textContent = `${al.name} (${al.year})`;
   $('album').href = 'https://music.apple.com/my/album/' + al.link;

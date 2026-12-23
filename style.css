@@ -1,4 +1,5 @@
 :root{--beat:1.2s;--reach:1.9;--c:#2c2c2e;--on:#ececec;--accent:#d4d4d4;--ink:#14161f;--soft:#555b6d;--bg:color-mix(in srgb,var(--c) 13%,#e9ebf1);--line:color-mix(in srgb,var(--c) 22%,#c3c8d4)}
+html.dark{--ink:#f3f4f6;--soft:#c9ccd8;--bg:var(--c);--line:#ffffff2e;--paper:#111218}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Anybody,"Noto Sans KR",system-ui,sans-serif;transition:background .35s;overflow-x:clip}
@@ -23,9 +24,16 @@ button,.add{cursor:pointer;touch-action:manipulation}
 .playing .disc,.playing .wave{animation-play-state:running}
 /* Songs with a beat effect (viz.js): smaller disc, with the drawing behind it */
 #viz{display:none;position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);pointer-events:none;color:color-mix(in srgb,var(--c) 25%,#14161f)}
-.beat #viz{display:block}
+.beat #viz{display:block;-webkit-mask:linear-gradient(#000 72%,#0000 97%);mask:linear-gradient(#000 72%,#0000 97%)}
 .beat .waves{display:none}
 .beat .disc{height:62%;animation:none}
+.dark #viz{color:var(--on)}
+.dark h1{color:var(--on)}
+/* Titles that react to the beat: viz.js sets --hit (0 to 1) and --side (1 or -1) */
+[data-fx=spikes] h1{transform:skewX(calc(var(--hit,0)*-9deg));text-shadow:calc(-.025em - var(--hit,0)*.09em) 0 #c9ff1f,calc(.025em + var(--hit,0)*.09em) 0 #2f62ff}
+[data-fx=bars] h1{transform:rotate(-3deg) scale(calc(1 + var(--hit,0)*.06));text-shadow:.05em .06em 0 #ff3a1d}
+[data-fx=mesh] h1{transform:rotate(calc(var(--side,1)*var(--hit,0)*4deg)) scale(calc(1 + var(--hit,0)*.08));text-shadow:.035em .045em 0 #ff4fa8,.07em .09em 0 #19e3ff}
+[data-fx=stadium] h1{transform:scale(calc(1 + var(--hit,0)*.05));color:transparent;background:linear-gradient(#fff 12%,#8d95a1 47%,#fbfcfe 53%,#7b8390 82%,#dfe3ea);-webkit-background-clip:text;background-clip:text}
 /* text and buttons stay above the waves */
 .player>*,.side>*{position:relative;z-index:1}
 .hub{position:absolute;inset:41%;border-radius:50%;background:var(--bg);box-shadow:0 0 0 7px #ffffffa6,inset 0 1px 4px #0005}
@@ -50,7 +58,8 @@ h1{margin:22px 0 0;font-weight:900;font-stretch:135%;font-size:30px;line-height:
 .controls{display:flex;justify-content:center;align-items:center;gap:22px;margin:14px 0 18px}
 .controls button{width:52px;height:52px;border:0;border-radius:50%;background:none;display:grid;place-items:center}
 .controls svg{width:26px;fill:currentColor}
-.controls .play{width:68px;height:68px;background:var(--ink);color:#fff}
+.controls .play{width:68px;height:68px;background:var(--ink);color:var(--paper,#fff)}
+.dark .controls .play{background:var(--accent)}
 
 .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .list button{width:100%;min-height:54px;display:flex;align-items:center;gap:14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:8px 4px}
@@ -64,10 +73,10 @@ h1{margin:22px 0 0;font-weight:900;font-stretch:135%;font-size:30px;line-height:
 .files{margin-top:30px}
 h2{font-size:20px;font-weight:850;margin:0 0 4px}
 .files p{margin:0 0 14px;color:var(--soft)}
-.add{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:8px;background:var(--ink);color:#fff;font-weight:700;position:relative}
+.add{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:8px;background:var(--ink);color:var(--paper,#fff);font-weight:700;position:relative}
 .add input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 #unmatched label{display:block;margin:14px 0;overflow-wrap:anywhere}
-#unmatched select{display:block;width:100%;height:46px;margin-top:4px;padding:0 10px;border:1px solid var(--soft);border-radius:8px;background:#fff}
+#unmatched select{display:block;width:100%;height:46px;margin-top:4px;padding:0 10px;border:1px solid var(--soft);border-radius:8px;background:#fff;color:#14161f}
 #fileStatus{margin-top:12px}
 .clear{min-height:44px;padding:0;border:0;background:none;text-decoration:underline}
 footer{margin-top:28px;font-size:13px;color:var(--soft)}
@@ -103,6 +112,9 @@ footer{margin-top:28px;font-size:13px;color:var(--soft)}
   .list button:hover{background:#ffffff80}
   .list [aria-current=true]{background:var(--c);color:var(--on)}
   .list [aria-current=true] .tag,.list [aria-current=true] small{color:inherit}
+  html.dark{--bg:color-mix(in srgb,var(--c) 90%,#fff)}
+  .dark .list button:hover{background:#ffffff1f}
+  .dark .list [aria-current=true],.dark .list [aria-current=true]:hover{background:var(--accent);color:#0e0f12}
   .files{display:grid;grid-template-columns:1fr auto;column-gap:32px;align-items:center}
   .files>*{grid-column:1/-1}
   .files h2,.files h2+p{grid-column:1;margin-bottom:0}
