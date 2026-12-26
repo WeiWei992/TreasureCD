@@ -1,4 +1,4 @@
-// Songs with their own theme: YouTube id -> style. Every other song gets 'waves' in its album's colours.
+// Songs with their own theme: YouTube id -> style. A song that is not listed gets 'waves' in its album's colours.
 // Each id needs beats/<id>.json: loudness of 6 pitch ranges (bass to treble), 25 times a second.
 // It holds no audio, only levels, and lets the effect follow a YouTube video the page cannot hear.
 const EFFECTS = {
@@ -13,6 +13,43 @@ const EFFECTS = {
   'JSAfPh1A25E': 'cyber',   // BOY
   'p7sLdlTkJZ8': 'sunset',  // ORANGE
   'CVR7rbavznA': 'electro', // GOING CRAZY
+  'A_ZOwBsxzxw': 'doors',       // COME TO ME
+  '_hFarg-Obuc': 'hearts',      // I LOVE YOU
+  'nZd4VwkChpI': 'bling',       // B.L.T (BLING LIKE THIS)
+  'RjbNMogQw8s': 'mmm',         // MMM
+  'p9LLoijPQfg': 'gold',        // MY TREASURE
+  '13u94USfbI8': 'orbit',       // BE WITH ME
+  'x2OnPmUcObo': 'slow',        // SLOWMOTION
+  'UKXeico0yeI': 'sky',         // BEAUTIFUL
+  'TOZ5AdkLTsY': 'magnet',      // U
+  'jha-hjbhCps': 'umbrella',    // IT'S OKAY
+  'aPd9exmH17o': 'hello',       // HELLO
+  'Dbs3l_ZJR6o': 'volcano',     // VolKno
+  '8B4y9eeCAUU': 'clap',        // CLAP!
+  'cyrGAnZUp1U': 'letters',     // THANK YOU
+  'EF-EFEoakkk': 'chained',     // HOLD IT IN
+  'vjZFW078uwY': 'fever',       // YAMAI
+  'Ffe36iIME70': 'summit',      // Here I Stand
+  'IR8gXjm507Y': 'blur',        // MOVE (T5)
+  '0epX58CaCDw': 'target',      // I WANT YOUR LOVE
+  'hRgcUjJ3lKE': 'run',         // RUN
+  'njYVCXkrCQg': 'goat',        // G.O.A.T
+  's9oOUWhrNQ4': 'scribble',    // STUPID
+  'c3AMODP_w_k': 'lanterns',    // THE WAY TO
+  'oBF0-rJgIXk': 'cards',       // WONDERLAND
+  'wVfv3K6ed_Q': 'ecg',         // LOVESICK
+  'ZuuPuvnfZys': 'burn',        // LET IT BURN
+  'RiLdxgHYzU8': 'kong',        // KING KONG
+  'FiBiRJbrtfk': 'rewind',      // REVERSE
+  'eBrvBlnhR9c': 'stargaze',    // LAST NIGHT
+  'pGo1QUXoBy8': 'melt',        // SARURU
+  'TZAiytYTBHY': 'strings',     // WHATEVER, WHENEVER
+  'KcW1_wI6rsc': 'rose',        // EVERYTHING
+  'gZNQs3jA7aE': 'rainbow',     // PARADISE
+  '-3NRu9GB8zs': 'infinity',    // NOW FOREVER
+  'e5llkCmysGY': 'photos',      // BETTER THAN ME
+  'nSKPJ2UmnqU': 'zoom',        // ZOOM ZOOM
+  'L0MWu3hDYe4': 'haunted',     // DANGER
 };
 const FPS = 25, RAYS = 132, LINES = 260;
 const viz = $('viz'), pen = viz.getContext('2d'), disc = $('disc');
