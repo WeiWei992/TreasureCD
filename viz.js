@@ -1,4 +1,4 @@
-// Beat effects. Add a song here to give it one: YouTube id -> style.
+// Songs with their own theme: YouTube id -> style. Every other song gets 'waves' in its album's colours.
 // Each id needs beats/<id>.json: loudness of 6 pitch ranges (bass to treble), 25 times a second.
 // It holds no audio, only levels, and lets the effect follow a YouTube video the page cannot hear.
 const EFFECTS = {
@@ -153,6 +153,7 @@ function draw(now) {
   if (effect === 'spikes') { shockBack(R, W, H, accent); plain(); drawSpikes(R, W, accent); shockFront(R, accent); }
   if (effect === 'bars') { streetBack(R, W, H, accent); plain(); drawBars(R); plain(); streetFront(R, accent, viz.ink); }
   if (effect === 'mesh') { partyBack(R); plain(); drawMesh(R, songTime(now)); plain(); partyFront(R); }
+  if (effect === 'waves') drawWaves(R, W, viz.wave);
   if (SCENES[effect]) SCENES[effect](R, W, H, accent);
   if (GENTLE.has(effect)) {
     disc.style.transform = `scale(${(1 + soft * .07).toFixed(4)})`;
@@ -213,6 +214,38 @@ function drawMesh(R, t) {
       const r = base + swell * (one * (1 - m) + two * m);
       pen.lineTo(Math.cos(q) * r, Math.sin(q) * r);
     }
+    pen.stroke();
+  }
+}
+
+// Wavy rings: each strong beat sends one out from the CD, and the ring at the edge swells with the music.
+ON_BEAT.waves = force => add({ kind: 'wave', life: 1.5, force, turn: beatCount % 2 * Math.PI });
+function wavyRing(r, height, bumps, turn) {
+  pen.beginPath();
+  for (let d = 0; d < 360; d += 2) {
+    const a = d * Math.PI / 180, q = r + height * Math.sin(bumps * a + turn);
+    pen.lineTo(Math.cos(a) * q, Math.sin(a) * q);
+  }
+  pen.closePath();
+}
+function drawWaves(R, W, accent) {
+  const reach = Math.min(3, Math.max(2.1, W / 2 / R));
+  pen.lineJoin = 'round';
+  for (const b of bits) if (b.kind === 'wave') {
+    const p = b.age / b.life, out = 1 - (1 - p) ** 1.8;
+    pen.globalAlpha = (1 - p) ** 1.2 * (.35 + .65 * b.force);
+    pen.strokeStyle = b.force > .75 ? accent : viz.ink;
+    pen.lineWidth = R * (.012 + .035 * b.force * (1 - p));
+    wavyRing(R * (1.06 + out * (reach - 1.06)), R * (.035 + .075 * b.force), 12, b.turn);
+    pen.stroke();
+  }
+  // six rings at the edge, bass on the inside, each swelling with its own part of the sound
+  for (let k = 5; k >= 0; k--) {
+    const loud = level[k];
+    pen.globalAlpha = .9 - k * .12;
+    pen.strokeStyle = k % 2 ? accent : viz.ink;
+    pen.lineWidth = R * (.026 - k * .003);
+    wavyRing(R * (1.07 + pulse * .13 + k * (.045 + .035 * power)), R * (.008 + .07 * loud), 12, k * Math.PI / 3);
     pen.stroke();
   }
 }
@@ -298,6 +331,9 @@ function fit() {
   viz.rgb = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).join(' ');
   viz.ink = `rgb(${viz.rgb})`;
   viz.accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  // On phones the album's page is pale, so a pale accent would vanish: use the panel colour for the waves.
+  const pale = [1, 3, 5].reduce((sum, i, k) => sum + parseInt(viz.accent.slice(i, i + 2), 16) * [.3, .59, .11][k], 0) > 140;
+  viz.wave = pale && !wide.matches ? getComputedStyle(document.documentElement).getPropertyValue('--c').trim() : viz.accent;
   if (effect === 'bars') paintWall(disc.offsetHeight / 2, viz.offsetWidth, viz.offsetHeight, dpr, viz.accent);
   draw(performance.now());
 }
@@ -310,8 +346,7 @@ function loop(now) {
 }
 // Called by script.js whenever the song or the play state changes.
 function updateEffect(recolour) {
-  const next = EFFECTS[SONGS[current].id] || null, key = songKey();
-  document.body.classList.toggle('beat', !!next);
+  const next = EFFECTS[SONGS[current].id] || 'waves', key = songKey();
   if (next !== effect || key !== viz.key) {
     effect = next; viz.key = key;
     lastFrame = seen = -1; pulse = 0; soft = .3; power = .4; level.fill(.3);

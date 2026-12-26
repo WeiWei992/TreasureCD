@@ -1,4 +1,4 @@
-:root{--beat:1.2s;--reach:1.9;--c:#2c2c2e;--on:#ececec;--accent:#d4d4d4;--ink:#14161f;--soft:#555b6d;--bg:color-mix(in srgb,var(--c) 13%,#e9ebf1);--line:color-mix(in srgb,var(--c) 22%,#c3c8d4)}
+:root{--c:#2c2c2e;--on:#ececec;--accent:#d4d4d4;--ink:#14161f;--soft:#555b6d;--bg:color-mix(in srgb,var(--c) 13%,#e9ebf1);--line:color-mix(in srgb,var(--c) 22%,#c3c8d4)}
 html.dark{--ink:#f3f4f6;--soft:color-mix(in srgb,#fff 80%,var(--c));--bg:var(--c);--line:#ffffff2e;--paper:#111218}
 html.light{--bg:color-mix(in srgb,var(--c) 45%,#fff);--ink:#4c1530;--soft:#7d4a62;--line:#e9b4c6}
 *{box-sizing:border-box}
@@ -13,21 +13,13 @@ button,.add{cursor:pointer;touch-action:manipulation}
 .stage{position:relative;perspective:2600px}
 .case{position:relative;width:min(100%,340px,52vh);aspect-ratio:1.08;margin:auto;transform-style:preserve-3d}
 .cover{position:absolute;inset:0;border-radius:8px}
-.disc{position:absolute;inset:0;margin:auto;height:78%;aspect-ratio:1;border-radius:50%;background:
+.disc{position:absolute;inset:0;margin:auto;height:62%;aspect-ratio:1;border-radius:50%;background:
  radial-gradient(circle,transparent 0 17%,#ffffffb8 17.3% 18%,transparent 18.3%),
  conic-gradient(from 20deg,#fff6,transparent 10% 40%,#fff5 50%,transparent 60% 90%,#fff6),var(--art) center/cover,var(--c);
- box-shadow:0 0 0 1px #0003,inset 0 0 0 4px #ffffff59;animation:bounce var(--beat) ease-in-out infinite paused}
-/* The disc bounces once per beat, and each beat sends out one wave. Both hold still when paused. */
-@keyframes bounce{0%,100%{transform:none}20%{transform:translateY(-1.5%) scale(1.045)}48%{transform:translateY(.5%) scale(.985)}72%{transform:scale(1.01)}}
-.waves{position:absolute;inset:0;pointer-events:none;color:color-mix(in srgb,var(--c) 70%,#14161f)}
-.wave{position:absolute;inset:0;margin:auto;height:78%;aspect-ratio:1;overflow:visible;fill:none;stroke:currentColor;stroke-width:.7;opacity:0;animation:wave calc(var(--beat)*5) linear infinite paused;animation-delay:calc(var(--beat)*var(--i)*-1)}
-@keyframes wave{0%{transform:scale(.96);opacity:0}8%{opacity:.6}100%{transform:scale(var(--reach));opacity:0}}
-.playing .disc,.playing .wave{animation-play-state:running}
-/* Songs with a beat effect (viz.js): smaller disc, with the drawing behind it */
-#viz{display:none;position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);pointer-events:none;color:color-mix(in srgb,var(--c) 25%,#14161f)}
-.beat #viz{display:block;-webkit-mask:linear-gradient(#000 72%,#0000 97%);mask:linear-gradient(#000 72%,#0000 97%)}
-.beat .waves{display:none}
-.beat .disc{height:62%;animation:none}
+ box-shadow:0 0 0 1px #0003,inset 0 0 0 4px #ffffff59}
+/* The drawing behind the disc (viz.js) */
+#viz{position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);pointer-events:none;color:color-mix(in srgb,var(--c) 25%,#14161f);
+ -webkit-mask:linear-gradient(#000 72%,#0000 97%);mask:linear-gradient(#000 72%,#0000 97%)}
 .dark #viz{color:var(--on)}
 .dark h1,.light h1{color:var(--on)}
 /* Titles that react to the beat: viz.js sets --hit (0 to 1) and --side (1 or -1) */
@@ -94,17 +86,16 @@ h2{font-size:20px;font-weight:850;margin:0 0 4px}
 #fileStatus{margin-top:12px}
 .clear{min-height:44px;padding:0;border:0;background:none;text-decoration:underline}
 footer{margin-top:28px;font-size:13px;color:var(--soft)}
-@media (prefers-reduced-motion:reduce){.disc,.wave{animation:none}.cover,body{transition:none}}
+@media (prefers-reduced-motion:reduce){.cover,body{transition:none}}
 
 /* Tablets */
 @media (min-width:600px){main{max-width:600px}}
 
 /* Computers: the disc on a full-height panel in the song's colour, everything else beside it */
 @media (min-width:900px){
-  main{--reach:3;--case:min(30vw,52vh);display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);max-width:none;padding:0;min-height:100vh}
+  main{--case:min(30vw,52vh);display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);max-width:none;padding:0;min-height:100vh}
   .deck{display:flex;flex-direction:column;justify-content:center;align-items:center;position:sticky;top:0;height:100vh;padding:20px 3vw;overflow:clip;isolation:isolate;background:var(--c);color:var(--on);transition:background .35s}
   .stage{width:var(--case)}
-  .case>.waves{color:var(--on)}
   .case{width:var(--case)}
   .hub{background:var(--c)}
   #viz{width:220%;height:220%;color:var(--on)}
