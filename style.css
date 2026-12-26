@@ -49,7 +49,7 @@ button,.add{cursor:pointer;touch-action:manipulation}
 
 main{display:flex;flex-direction:column}
 .deck,.side,.player{display:contents}
-.stage{order:1}h1{order:2}.album,.source{order:3}.video{order:4}.seek{order:5}.controls{order:6}.list{order:7}.files{order:8}footer{order:9}
+.stage{order:1}h1{order:2}.album,.source{order:3}.video{order:4}.seek{order:5}.controls{order:6}.songs{order:7}.files{order:8}footer{order:9}
 .source,.album,h1{text-align:center}
 h1{margin:22px 0 0;font-weight:900;font-stretch:135%;font-size:30px;line-height:1.1}
 .source{margin:4px 0 14px;color:var(--soft);font-size:14px}
@@ -68,14 +68,21 @@ h1{margin:22px 0 0;font-weight:900;font-stretch:135%;font-size:30px;line-height:
 .dark .controls .play{background:var(--accent)}
 .light .controls .play{background:var(--accent);color:#fff}
 
-.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.songs-head{display:flex;align-items:baseline;gap:10px;margin-top:10px}
+.songs-head h2{margin:0}
+.songs-head span{font-size:14px;color:var(--soft)}
+#order{margin-left:auto;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:none;font-size:14px;font-weight:700}
+#order option{background:#fff;color:#14161f}
+.list h3{margin:22px 0 6px;font-size:26px;line-height:1.1;font-weight:900;font-stretch:135%}
+.list section:first-child h3{margin-top:10px}
+.list ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .list button{width:100%;min-height:54px;display:flex;align-items:center;gap:14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:8px 4px}
 .thumb{width:44px;height:44px;border-radius:4px;flex:none;background:var(--line)}
 .name{flex:1;min-width:0;font-weight:700;line-height:1.25}
 .name>*{display:block}
 .name small{font-size:12px;font-weight:500;font-stretch:88%;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .list [aria-current=true] .name>span{font-weight:900;font-stretch:130%}
-.tag{font-size:13px;color:var(--soft)}
+.tag{font-size:13px;color:var(--soft);white-space:nowrap}
 
 .files{margin-top:30px}
 h2{font-size:20px;font-weight:850;margin:0 0 4px}
@@ -114,7 +121,7 @@ footer{margin-top:28px;font-size:13px;color:var(--soft)}
 
   .side{display:block;width:100%;max-width:1080px;padding:36px clamp(28px,3.4vw,64px);align-self:center}
   .video{width:min(100%,92vh);margin-bottom:22px}
-  .list{display:grid;grid-template-rows:repeat(6,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:32px}
+  .list ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
   .list button{padding:8px;transition:background .2s}
   .list button:hover{background:#ffffff80}
   .list [aria-current=true]{background:var(--c);color:var(--on)}
@@ -128,7 +135,7 @@ footer{margin-top:28px;font-size:13px;color:var(--soft)}
   .files .add{grid-column:2;grid-row:1/3}
 }
 @media (min-width:900px) and (max-width:1199px){
-  .list{display:block}
+  .list ol{display:block}
   .files{display:block}
   .files h2+p{margin-bottom:14px}
 }

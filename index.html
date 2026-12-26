@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TREASURE mini CD</title>
-<meta name="description" content="A pocket CD of eleven TREASURE songs.">
+<meta name="description" content="A pocket CD of every TREASURE song, in order of release.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <main>
@@ -47,7 +47,13 @@
 
   <div class="side">
     <div id="videoBox" class="video"><div id="yt"></div></div>
-  <ol id="list" class="list"></ol>
+  <section class="songs" aria-labelledby="songsTitle">
+    <div class="songs-head">
+      <h2 id="songsTitle">All songs</h2><span id="count"></span>
+      <select id="order" aria-label="Order of songs"><option value="oldest">Oldest first</option><option value="newest">Newest first</option></select>
+    </div>
+    <div id="list" class="list"></div>
+  </section>
 
   <section class="files">
     <h2>Play without ads</h2>
@@ -62,9 +68,9 @@
   </div>
 </main>
 <audio id="audio" preload="metadata"></audio>
-<script src="script.js?v=11"></script>
-<script src="themes.js?v=11"></script>
-<script src="scenes.js?v=11"></script>
-<script src="viz.js?v=11"></script>
+<script src="script.js?v=12"></script>
+<script src="themes.js?v=12"></script>
+<script src="scenes.js?v=12"></script>
+<script src="viz.js?v=12"></script>
 </body>
 </html>
